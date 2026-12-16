@@ -6,6 +6,7 @@ import {
   readdirSync
 } from 'node:fs';
 import { join } from 'node:path';
+import { isOwnedProbe, runOwnedProbe } from './seeded-fixture.mjs';
 
 const MANIFEST_FILE = 'scenario.json';
 const MANIFEST_VERSION = 1;
@@ -33,12 +34,12 @@ function batchFilename(index) {
 }
 
 function observe(case_, absoluteIndex) {
-  if (case_.failEvery === 0) return true;
-  return absoluteIndex % case_.failEvery !== 0;
+  const injectFault = case_.failEvery > 0 && absoluteIndex % case_.failEvery === 0;
+  return case_.probe ? runOwnedProbe(case_.probe, injectFault) : !injectFault;
 }
 
 function normalizeCases(cases) {
-  return cases.map(c => ({ id: c.id, failEvery: c.failEvery }));
+  return cases.map(({ id, failEvery, probe }) => ({ id, failEvery, ...(probe ? { probe } : {}) }));
 }
 
 function validateRunBatch({ directory, batchCount, samplesPerBatch, batchesToRun, cases }) {
@@ -69,6 +70,7 @@ function validateRunBatch({ directory, batchCount, samplesPerBatch, batchesToRun
       throw new Error('duplicate case id: ' + c.id);
     }
     seen.add(c.id);
+    if (c.probe !== undefined && !isOwnedProbe(c.probe)) throw new Error('unknown owned probe: ' + c.probe);
     if (!isNonnegativeInteger(c.failEvery)) {
       throw new Error('failEvery must be a nonnegative integer');
     }
