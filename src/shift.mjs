@@ -9,18 +9,16 @@ import { createRunDirectory } from './run-directory.mjs';
 import { runOmegaAgents } from './omega-agents.mjs';
 import { readJsonIfPresent, writeJsonAtomically } from './shift-checkpoint.mjs';
 
-const { positionals: [runId, ...extraPositionals], values } = parseArgs({
-  allowPositionals: true,
+const { values } = parseArgs({
   options: { smoke: { type: 'boolean' }, 'live-agents': { type: 'boolean' }, resume: { type: 'boolean' } },
 });
-if (!runId || extraPositionals.length) throw new Error('Usage: node src/shift.mjs <run-id> [--smoke] [--live-agents]');
 const live = !values.smoke || Boolean(values['live-agents']);
 const batchCount = values.smoke ? 3 : 14;
 const interval = values.smoke ? 0 : 30 * 60 * 1000;
 const apiKey = process.env.OPENROUTER_API_KEY;
 
 if (live && !apiKey) throw new Error('OPENROUTER_API_KEY is required for live Omega agents');
-const directory = await createRunDirectory(runId);
+const directory = await createRunDirectory(Boolean(values.smoke));
 const db = new DatabaseSync(join(directory, 'worker-lock.sqlite'));
 
 const settings = {

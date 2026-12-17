@@ -10,13 +10,10 @@ async function ensureDirectory(directory) {
   }
 }
 
-export async function createRunDirectory(runId) {
-  if (typeof runId !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/u.test(runId) || runId.toLowerCase() === 'evidence') {
-    throw new Error('Run ID must be 1 to 64 letters, digits, hyphens or underscores and start with a letter or digit. Evidence is reserved.');
-  }
+export async function createRunDirectory(smoke) {
   const base = join(await realpath(process.cwd()), 'runs');
   await ensureDirectory(base);
-  const directory = join(base, runId);
+  const directory = smoke ? join(base, 'smoke') : join(base, 'night');
   await ensureDirectory(directory);
   if (await realpath(directory) !== directory) {
     throw new Error('Run storage must stay inside the runs directory');

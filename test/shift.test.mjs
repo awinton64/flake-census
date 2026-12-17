@@ -18,10 +18,10 @@ const pauseAfterFirstBatch = `
   syncBuiltinESMExports();
 `;
 
-function startShift(cwd, pause = false, runId = 'shift') {
+function startShift(cwd, pause = false, extraArgs = []) {
   const preload = 'data:text/javascript,' + encodeURIComponent(pauseAfterFirstBatch);
   const flags = pause ? ['--import', preload] : [];
-  const child = spawn(process.execPath, [...flags, shift, runId, '--smoke'], { cwd });
+  const child = spawn(process.execPath, [...flags, shift, '--smoke', ...extraArgs], { cwd });
   const events = [];
   const lines = createInterface({ input: child.stdout });
   lines.on('line', line => events.push(JSON.parse(line)));
@@ -34,7 +34,7 @@ function startShift(cwd, pause = false, runId = 'shift') {
 
 test('rejects a second writer and resumes with the same command after SIGKILL', { timeout: 10_000 }, async t => {
   const parent = await mkdtemp(join(tmpdir(), 'flake-restart-'));
-  const directory = join(parent, 'runs', 'shift');
+  const directory = join(parent, 'runs', 'smoke');
   const first = startShift(parent, true);
   t.after(async () => {
     first.child.kill('SIGKILL');
@@ -77,9 +77,9 @@ test('rejects a second writer and resumes with the same command after SIGKILL', 
 test('keeps CLI runs inside real run directories without following links', async t => {
   const parent = await mkdtemp(join(tmpdir(), 'flake-path-'));
   t.after(() => rm(parent, { recursive: true, force: true }));
-  const invalid = await startShift(parent, false, 'invalid run id').finished;
+  const invalid = await startShift(parent, false, ['unexpected-argument']).finished;
   assert.equal(invalid.code, 1);
-  assert.match(invalid.stderr, /run id must be/i);
+  assert.match(invalid.stderr, /unexpected argument/i);
 
   const base = join(parent, 'runs');
   const outside = join(parent, 'outside');
@@ -91,7 +91,7 @@ test('keeps CLI runs inside real run directories without following links', async
 
   await rm(base);
   await mkdir(base);
-  const directory = join(base, 'shift');
+  const directory = join(base, 'smoke');
   await symlink(outside, directory);
   const linkedRun = await startShift(parent).finished;
   assert.equal(linkedRun.code, 1);
