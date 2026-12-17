@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createInterface } from 'node:readline';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const shift = fileURLToPath(new URL('../src/shift.mjs', import.meta.url));
+const pauseAfterFirstBatch = `
+  import { syncBuiltinESMExports } from 'node:module';
+  import timers from 'node:timers/promises';
+  const sleep = timers.setTimeout;
+  let calls = 0;
+  timers.setTimeout = (...args) => calls++ === 0 ? sleep(...args) : sleep(60_000);
+  syncBuiltinESMExports();
+`;
+
+function startShift(directory, pause = false) {
+  const preload = 'data:text/javascript,' + encodeURIComponent(pauseAfterFirstBatch);
+  const flags = pause ? ['--import', preload] : [];
+  const child = spawn(process.execPath, [...flags, shift, directory, '--smoke']);
+  const events = [];
+  const lines = createInterface({ input: child.stdout });
+  lines.on('line', line => events.push(JSON.parse(line)));
+  let stderr = '';
+  child.stderr.setEncoding('utf8');
+  child.stderr.on('data', data => { stderr += data; });
+  const finished = once(child, 'close').then(([code, signal]) => ({ code, signal, events, stderr }));
+  return { child, lines, finished };
+}
+
+test('rejects a second writer and resumes with the same command after SIGKILL', { timeout: 10_000 }, async t => {
+  const parent = await mkdtemp(join(tmpdir(), 'flake-restart-'));
+  const directory = join(parent, 'shift');
+  await mkdir(directory);
+  const first = startShift(directory, true);
+  t.after(async () => {
+    first.child.kill('SIGKILL');
+    await first.finished;
+    await rm(parent, { recursive: true, force: true });
+  });
+  const committed = (async () => {
+    for await (const line of first.lines) {
+      if (JSON.parse(line).event === 'batch_committed') return true;
+    }
+    return false;
+  })();
+  assert.equal(await committed, true);
+  const batchPath = join(directory, 'batch-000000.json');
+  const planPath = join(directory, 'shift-plan.json');
+  const firstBatch = await readFile(batchPath);
+  const firstPlan = await readFile(planPath);
+
+  const concurrent = await startShift(directory).finished;
+  assert.equal(concurrent.code, 1);
+  assert.match(concurrent.stderr, /another process is writing this shift/i);
+  first.child.kill('SIGKILL');
+  assert.equal((await first.finished).signal, 'SIGKILL');
+
+  const resumed = await startShift(directory).finished;
+  assert.equal(resumed.code, 0, resumed.stderr);
+  assert.equal(resumed.events[0].event, 'shift_resumed');
+  assert.equal(resumed.events[0].completedBatches, 1);
+  assert.deepEqual(resumed.events.filter(row => row.event === 'batch_committed').map(row => row.index), [1, 2]);
+  assert.equal(resumed.events.at(-1).event, 'shift_finished');
+  assert.deepEqual(await readFile(batchPath), firstBatch);
+  assert.deepEqual(await readFile(planPath), firstPlan);
+});

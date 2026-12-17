@@ -9,6 +9,7 @@
     "test": "node --test"
   },
   "private": true,
+  "license": "MIT",
   "dependencies": {
     "@future-agi/omega-core": "1.4.1"
   }

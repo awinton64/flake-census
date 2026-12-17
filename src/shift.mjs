@@ -1,4 +1,5 @@
-import { mkdir, open, unlink } from 'node:fs/promises';
+import { mkdir } from 'node:fs/promises';
+import { DatabaseSync } from 'node:sqlite';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -12,17 +13,14 @@ const { positionals: [directory], values } = parseArgs({
   options: { smoke: { type: 'boolean' }, 'live-agents': { type: 'boolean' }, resume: { type: 'boolean' } },
 });
 if (!directory) throw new Error('Usage: node src/shift.mjs <run-directory> [--smoke] [--live-agents]');
-const live = !values.smoke || values['live-agents'];
+const live = !values.smoke || Boolean(values['live-agents']);
 const batchCount = values.smoke ? 3 : 14;
 const interval = values.smoke ? 0 : 30 * 60 * 1000;
 const apiKey = process.env.OPENROUTER_API_KEY;
 
 if (live && !apiKey) throw new Error('OPENROUTER_API_KEY is required for live Omega agents');
-if (!values.resume) await mkdir(directory);
-const lockPath = join(directory, 'worker.lock');
-const lock = await open(lockPath, 'wx');
-await lock.writeFile(String(process.pid) + '\n');
-await lock.close();
+await mkdir(directory, { recursive: true });
+const db = new DatabaseSync(join(directory, 'worker-lock.sqlite'));
 
 const settings = {
   directory,
@@ -40,17 +38,26 @@ function log(event, data = {}) {
 }
 
 try {
+  // The operating system releases this writer lock even if the process is killed.
+  try {
+    db.exec('PRAGMA busy_timeout = 0; BEGIN IMMEDIATE;');
+  } catch (error) {
+    if (error.errcode === 5) throw new Error('Another process is writing this shift', { cause: error });
+    throw error;
+  }
   const checkpointPath = join(directory, 'shift-plan.json');
   const parameters = { batchCount, interval, live, smoke: Boolean(values.smoke) };
-  const plan = values.resume
-    ? await readJsonIfPresent(checkpointPath)
-    : { parameters, startedAt: Date.now() };
-  if (!plan || JSON.stringify(plan.parameters) !== JSON.stringify(parameters) || !Number.isSafeInteger(plan.startedAt)) {
+  const savedPlan = await readJsonIfPresent(checkpointPath);
+  const completedBatches = generateReport(directory).batches;
+  if (!savedPlan && (values.resume || completedBatches)) {
+    throw new Error('Cannot resume without the original shift plan');
+  }
+  const plan = savedPlan ?? { parameters, startedAt: Date.now() };
+  if (JSON.stringify(plan.parameters) !== JSON.stringify(parameters) || !Number.isSafeInteger(plan.startedAt)) {
     throw new Error('Run settings must match the original shift plan');
   }
-  if (!values.resume) await writeJsonAtomically(checkpointPath, plan);
-  const completedBatches = values.resume ? generateReport(directory).batches : 0;
-  log(values.resume ? 'shift_resumed' : 'shift_started', { ...parameters, completedBatches });
+  if (!savedPlan) await writeJsonAtomically(checkpointPath, plan);
+  log(savedPlan ? 'shift_resumed' : 'shift_started', { ...parameters, completedBatches });
   const reportAfter = [1, Math.ceil(batchCount / 2), batchCount];
   let agentFailures = 0;
 
@@ -78,7 +85,7 @@ try {
     log('omega_complete', { atBatch: totals.batches, ...result });
   }
 
-  if (values.resume && live) {
+  if (savedPlan && live) {
     for (const index of reportAfter.filter(index => index < completedBatches)) {
       const prior = await readJsonIfPresent(join(directory, 'report-' + index + '.json'));
       if (prior?.status !== 'completed') agentFailures++;
@@ -95,5 +102,5 @@ try {
   log('shift_finished', { elapsedMs: Date.now() - plan.startedAt, agentFailures });
   if (agentFailures) process.exitCode = 1;
 } finally {
-  await unlink(lockPath);
+  db.close();
 }
