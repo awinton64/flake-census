@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdir, mkdtemp, readFile, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -103,4 +103,26 @@ test('keeps CLI runs inside real run directories without following links', async
   const fileLink = await startShift(parent).finished;
   assert.equal(fileLink.code, 1);
   assert.match(fileLink.stderr, /only regular files/i);
+});
+
+test('runs the original prototype in its own workspace and preserves completed batches', async t => {
+  const cwd = await mkdtemp(join(tmpdir(), 'flake-prototype-'));
+  t.after(() => rm(cwd, { recursive: true, force: true }));
+  const prototype = fileURLToPath(new URL('../src/prototype.mjs', import.meta.url));
+  const run = () => spawnSync(process.execPath, [prototype], { cwd, encoding: 'utf8' });
+
+  const first = run();
+  assert.equal(first.status, 0, first.stderr);
+  const firstEvents = first.stdout.trim().split('\n').map(line => JSON.parse(line));
+  assert.deepEqual(firstEvents.filter(row => row.event === 'batch_committed').map(row => row.index), [0, 1, 2]);
+  assert.equal(firstEvents.at(-1).totals.totalSamples, 72);
+  const firstBatch = join(cwd, 'runs', 'prototype', 'batch-000000.json');
+  const contents = await readFile(firstBatch);
+
+  const second = run();
+  assert.equal(second.status, 0, second.stderr);
+  const resumed = JSON.parse(second.stdout);
+  assert.equal(resumed.event, 'census');
+  assert.deepEqual(resumed.totals, firstEvents.at(-1).totals);
+  assert.deepEqual(await readFile(firstBatch), contents);
 });
