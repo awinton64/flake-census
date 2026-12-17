@@ -4,6 +4,7 @@ node_modules/
 !/runs/evidence/
 /runs/evidence/*
 !/runs/evidence/*.ndjson
+!/runs/evidence/2026-12-16-unattended/
 .env
 .env.*
 coverage/

@@ -1,0 +1,245 @@
+{
+  "index": 7,
+  "rows": [
+    {
+      "caseId": "ordered-control",
+      "sampleIndex": 112,
+      "pass": true
+    },
+    {
+      "caseId": "lost-tail-on-restore",
+      "sampleIndex": 112,
+      "pass": true
+    },
+    {
+      "caseId": "duplicate-on-retry",
+      "sampleIndex": 112,
+      "pass": false
+    },
+    {
+      "caseId": "ordered-control",
+      "sampleIndex": 113,
+      "pass": true
+    },
+    {
+      "caseId": "lost-tail-on-restore",
+      "sampleIndex": 113,
+      "pass": true
+    },
+    {
+      "caseId": "duplicate-on-retry",
+      "sampleIndex": 113,
+      "pass": true
+    },
+    {
+      "caseId": "ordered-control",
+      "sampleIndex": 114,
+      "pass": true
+    },
+    {
+      "caseId": "lost-tail-on-restore",
+      "sampleIndex": 114,
+      "pass": true
+    },
+    {
+      "caseId": "duplicate-on-retry",
+      "sampleIndex": 114,
+      "pass": true
+    },
+    {
+      "caseId": "ordered-control",
+      "sampleIndex": 115,
+      "pass": true
+    },
+    {
+      "caseId": "lost-tail-on-restore",
+      "sampleIndex": 115,
+      "pass": false
+    },
+    {
+      "caseId": "duplicate-on-retry",
+      "sampleIndex": 115,
+      "pass": true
+    },
+    {
+      "caseId": "ordered-control",
+      "sampleIndex": 116,
+      "pass": true
+    },
+    {
+      "caseId": "lost-tail-on-restore",
+      "sampleIndex": 116,
+      "pass": true
+    },
+    {
+      "caseId": "duplicate-on-retry",
+      "sampleIndex": 116,
+      "pass": true
+    },
+    {
+      "caseId": "ordered-control",
+      "sampleIndex": 117,
+      "pass": true
+    },
+    {
+      "caseId": "lost-tail-on-restore",
+      "sampleIndex": 117,
+      "pass": true
+    },
+    {
+      "caseId": "duplicate-on-retry",
+      "sampleIndex": 117,
+      "pass": true
+    },
+    {
+      "caseId": "ordered-control",
+      "sampleIndex": 118,
+      "pass": true
+    },
+    {
+      "caseId": "lost-tail-on-restore",
+      "sampleIndex": 118,
+      "pass": true
+    },
+    {
+      "caseId": "duplicate-on-retry",
+      "sampleIndex": 118,
+      "pass": true
+    },
+    {
+      "caseId": "ordered-control",
+      "sampleIndex": 119,
+      "pass": true
+    },
+    {
+      "caseId": "lost-tail-on-restore",
+      "sampleIndex": 119,
+      "pass": true
+    },
+    {
+      "caseId": "duplicate-on-retry",
+      "sampleIndex": 119,
+      "pass": false
+    },
+    {
+      "caseId": "ordered-control",
+      "sampleIndex": 120,
+      "pass": true
+    },
+    {
+      "caseId": "lost-tail-on-restore",
+      "sampleIndex": 120,
+      "pass": true
+    },
+    {
+      "caseId": "duplicate-on-retry",
+      "sampleIndex": 120,
+      "pass": true
+    },
+    {
+      "caseId": "ordered-control",
+      "sampleIndex": 121,
+      "pass": true
+    },
+    {
+      "caseId": "lost-tail-on-restore",
+      "sampleIndex": 121,
+      "pass": true
+    },
+    {
+      "caseId": "duplicate-on-retry",
+      "sampleIndex": 121,
+      "pass": true
+    },
+    {
+      "caseId": "ordered-control",
+      "sampleIndex": 122,
+      "pass": true
+    },
+    {
+      "caseId": "lost-tail-on-restore",
+      "sampleIndex": 122,
+      "pass": true
+    },
+    {
+      "caseId": "duplicate-on-retry",
+      "sampleIndex": 122,
+      "pass": true
+    },
+    {
+      "caseId": "ordered-control",
+      "sampleIndex": 123,
+      "pass": true
+    },
+    {
+      "caseId": "lost-tail-on-restore",
+      "sampleIndex": 123,
+      "pass": true
+    },
+    {
+      "caseId": "duplicate-on-retry",
+      "sampleIndex": 123,
+      "pass": true
+    },
+    {
+      "caseId": "ordered-control",
+      "sampleIndex": 124,
+      "pass": true
+    },
+    {
+      "caseId": "lost-tail-on-restore",
+      "sampleIndex": 124,
+      "pass": true
+    },
+    {
+      "caseId": "duplicate-on-retry",
+      "sampleIndex": 124,
+      "pass": true
+    },
+    {
+      "caseId": "ordered-control",
+      "sampleIndex": 125,
+      "pass": true
+    },
+    {
+      "caseId": "lost-tail-on-restore",
+      "sampleIndex": 125,
+      "pass": true
+    },
+    {
+      "caseId": "duplicate-on-retry",
+      "sampleIndex": 125,
+      "pass": true
+    },
+    {
+      "caseId": "ordered-control",
+      "sampleIndex": 126,
+      "pass": true
+    },
+    {
+      "caseId": "lost-tail-on-restore",
+      "sampleIndex": 126,
+      "pass": true
+    },
+    {
+      "caseId": "duplicate-on-retry",
+      "sampleIndex": 126,
+      "pass": false
+    },
+    {
+      "caseId": "ordered-control",
+      "sampleIndex": 127,
+      "pass": true
+    },
+    {
+      "caseId": "lost-tail-on-restore",
+      "sampleIndex": 127,
+      "pass": true
+    },
+    {
+      "caseId": "duplicate-on-retry",
+      "sampleIndex": 127,
+      "pass": true
+    }
+  ]
+}

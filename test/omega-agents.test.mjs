@@ -38,16 +38,19 @@ test('both Omega roles call their tool and pass evidence across the handoff', as
       case 1: return callTool('read_case_counts');
       case 2:
         assert.match(JSON.stringify(body.messages), /seeded-example/);
-        return streamed({ content: 'Replay the seeded example.' }, 'stop');
+        assert.match(JSON.stringify(body.messages), /replay/);
+        return streamed({ content: 'Replay the healthy control.' }, 'stop');
       case 3: return callTool('read_analysis');
       case 4:
-        assert.match(JSON.stringify(body.messages), /Replay the seeded example/);
+        assert.match(JSON.stringify(body.messages), /Replay the healthy control/);
+        assert.match(JSON.stringify(body.messages), /seeded-example/);
         return streamed({ content: 'Morning note for the seeded fixture.' }, 'stop');
       default: assert.fail('unexpected model call');
     }
   };
   const result = await runOmegaAgents(fixture, { apiKey: 'synthetic-test-key', fetchImpl });
   assert.equal(calls.length, 4);
+  assert.equal(result.replay, 'seeded-example');
   assert.equal(result.reportText, 'Morning note for the seeded fixture.');
   assert.deepEqual(result.requests.map(request => request.role), ['Analyst', 'Analyst', 'Reporter', 'Reporter']);
 });

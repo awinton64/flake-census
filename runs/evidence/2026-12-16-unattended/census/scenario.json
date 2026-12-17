@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "batchCount": 13,
+  "samplesPerBatch": 16,
+  "cases": [
+    {
+      "id": "ordered-control",
+      "failEvery": 0,
+      "probe": "receipt-count"
+    },
+    {
+      "id": "lost-tail-on-restore",
+      "failEvery": 23,
+      "probe": "restore"
+    },
+    {
+      "id": "duplicate-on-retry",
+      "failEvery": 7,
+      "probe": "retry"
+    }
+  ]
+}
