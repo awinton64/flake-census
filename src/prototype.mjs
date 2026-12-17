@@ -1,20 +1,20 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
 import { generateReport, runBatch } from './census.mjs';
+import { createRunDirectory } from './run-directory.mjs';
 
-const { positionals, values } = parseArgs({
-  allowPositionals: true,
+const { values } = parseArgs({
   options: {
     'interval-ms': { type: 'string', default: '0' },
     'live-agents': { type: 'boolean', default: false },
   },
 });
-const [directory] = positionals;
 const interval = Number(values['interval-ms']);
-if (positionals.length !== 1 || !Number.isSafeInteger(interval) || interval < 0 || interval > 2_000_000) {
-  throw new Error('Usage: node src/prototype.mjs <run-directory> [--interval-ms N] [--live-agents]');
+if (!Number.isSafeInteger(interval) || interval < 0 || interval > 2_000_000) {
+  throw new Error('Usage: node src/prototype.mjs [--interval-ms N] [--live-agents]');
 }
 
+const directory = await createRunDirectory('prototype');
 const settings = {
   directory,
   batchCount: 3,

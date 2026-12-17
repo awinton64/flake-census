@@ -18,7 +18,7 @@ const interval = values.smoke ? 0 : 30 * 60 * 1000;
 const apiKey = process.env.OPENROUTER_API_KEY;
 
 if (live && !apiKey) throw new Error('OPENROUTER_API_KEY is required for live Omega agents');
-const directory = await createRunDirectory(Boolean(values.smoke));
+const directory = await createRunDirectory(values.smoke ? 'smoke' : 'night');
 const db = new DatabaseSync(join(directory, 'worker-lock.sqlite'));
 
 const settings = {

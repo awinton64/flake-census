@@ -10,10 +10,12 @@ async function ensureDirectory(directory) {
   }
 }
 
-export async function createRunDirectory(smoke) {
+export async function createRunDirectory(mode) {
+  const directories = { smoke: 'smoke', night: 'night', prototype: 'prototype' };
+  if (!Object.hasOwn(directories, mode)) throw new Error('Unknown run mode');
   const base = join(await realpath(process.cwd()), 'runs');
   await ensureDirectory(base);
-  const directory = smoke ? join(base, 'smoke') : join(base, 'night');
+  const directory = join(base, directories[mode]);
   await ensureDirectory(directory);
   if (await realpath(directory) !== directory) {
     throw new Error('Run storage must stay inside the runs directory');
