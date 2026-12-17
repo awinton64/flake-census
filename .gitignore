@@ -1,5 +1,9 @@
 node_modules/
-runs/
+/runs/*
+!/runs/README.md
+!/runs/evidence/
+/runs/evidence/*
+!/runs/evidence/*.ndjson
 .env
 .env.*
 coverage/

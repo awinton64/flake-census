@@ -68,4 +68,9 @@ test('rejects a second writer and resumes with the same command after SIGKILL', 
   assert.equal(resumed.events.at(-1).event, 'shift_finished');
   assert.deepEqual(await readFile(batchPath), firstBatch);
   assert.deepEqual(await readFile(planPath), firstPlan);
+  const durableEvents = (await readFile(join(directory, 'shift.ndjson'), 'utf8'))
+    .trimEnd().split('\n').map(line => JSON.parse(line));
+  assert.deepEqual(durableEvents.map(row => row.event), [
+    'shift_started', 'batch_committed', 'shift_resumed', 'batch_committed', 'batch_committed', 'shift_finished',
+  ]);
 });

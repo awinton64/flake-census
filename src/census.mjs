@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import {
   readFileSync,
   writeFileSync,
@@ -134,8 +135,8 @@ function discoverCommittedBatches(directory) {
 
 function atomicWriteJson(directory, filename, value) {
   const filePath = join(directory, filename);
-  const tmpFile = join(directory, '.tmp-' + process.pid + '-' + Date.now() + '-' + Math.random().toString(36).slice(2));
-  writeFileSync(tmpFile, JSON.stringify(value, null, 2));
+  const tmpFile = join(directory, '.tmp-' + randomUUID());
+  writeFileSync(tmpFile, JSON.stringify(value, null, 2), { flag: 'wx', flush: true });
   renameSync(tmpFile, filePath);
 }
 

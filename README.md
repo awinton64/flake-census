@@ -8,8 +8,8 @@ Install dependencies with `npm ci`, then run `npm test`. Use Node 22.18 or newer
 
 Run `node src/shift.mjs runs/smoke --smoke`. It completes three short batches without contacting the model provider. To observe the live agent handoff, add `--live-agents` with a free, zero-credit-limit OpenRouter key in the environment. The script uses only the pinned Nvidia free model.
 
-A full run uses `node src/shift.mjs runs/night`. It runs 14 batches, one every 30 minutes, and saves agent reports after batches 1, 7 and 14. It fails at completion if an agent phase failed. Preserve stdout as JSON Lines alongside the batch records.
+A full run uses `node src/shift.mjs runs/night`. It runs 14 batches, one every 30 minutes, and saves agent reports after batches 1, 7 and 14. It fails at completion if an agent phase failed. The runner appends timestamped events to `shift.ndjson` alongside the batch records and prints the same events to stdout.
 
 Each directory is single-writer. After a hard stop, rerun the same command with the same flags. The worker acquires a SQLite writer lock, resumes from the saved plan and committed batches, and logs a separate resume event. Keep the lock database in the run directory while a worker uses it. A report interrupted during inference is flagged in the final status. The process leaves a durable record so it does not replay a request whose outcome is unknown.
 
-Tirion drafted the initial census, shift checkpoints, and restart lock during the event. Codex reviewed and repaired the code, integrated the Omega workflow, and added regression tests.
+Tirion drafted the initial census, shift checkpoints, and restart lock during the event. Codex reviewed and repaired the code, integrated the Omega workflow, and added regression tests. Claude Code reviewed the implementation and event requirements.

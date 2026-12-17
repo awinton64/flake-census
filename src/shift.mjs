@@ -1,3 +1,4 @@
+import { appendFileSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
 import { join } from 'node:path';
@@ -34,7 +35,9 @@ const settings = {
   ],
 };
 function log(event, data = {}) {
-  console.log(JSON.stringify({ at: new Date().toISOString(), event, ...data }));
+  const line = JSON.stringify({ at: new Date().toISOString(), event, ...data });
+  appendFileSync(join(directory, 'shift.ndjson'), line + '\n', { mode: 0o600 });
+  console.log(line);
 }
 
 try {
